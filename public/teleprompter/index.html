@@ -3,11 +3,32 @@
 *{box-sizing:border-box}body{margin:0;background:#101214;color:#f5f6f7;font:16px system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;--green:#78efc4;--size:clamp(26px,3.35vw,58px);color-scheme:dark}header,footer,button,.row,strong{display:flex;align-items:center;gap:10px}header{padding:18px 3%;border-bottom:1px solid #ffffff12}strong{font-size:20px;margin-right:auto}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}strong svg{color:var(--green);width:32px;height:32px;stroke-width:2.6}button,a{cursor:pointer;color:inherit;background:#222529;border:1px solid #ffffff10;border-radius:13px;padding:0 16px;height:46px;font:inherit;justify-content:center;white-space:nowrap}button:hover{filter:brightness(1.22)}button:active{transform:scale(.97)}main{flex:1;position:relative;overflow:hidden;isolation:isolate}video{width:100%;height:100%;object-fit:cover;display:block}#cam{position:absolute;transform:scaleX(-1);opacity:.45;z-index:-1}#paper{height:100%;overflow:auto;scrollbar-width:none;mask-image:linear-gradient(transparent,#000 18%,#000 70%,transparent);text-align:center;overflow-anchor:none}#lines{font-size:var(--size);font-weight:600;line-height:1.85;color:#999da4;margin:auto;width:min(86%,24em)}#lines div{white-space:nowrap;height:1.85em;transition:color .2s}#lines .now{color:var(--green)}#lines .past{color:#60646b}#band{position:absolute;top:35%;left:50%;transform:translate(-50%,-50%);width:min(97%,27em);height:1.76em;font-size:var(--size);background:linear-gradient(90deg,transparent,#71ffc10e 15%,#71ffc10e 85%,transparent);pointer-events:none;display:flex;align-items:center;justify-content:space-between}#band:before,#band:after{content:'';border:9px solid transparent;border-left:12px solid var(--green)}#band:after{transform:rotate(180deg)}footer{justify-content:center;gap:20px;padding:22px 12px max(24px,env(safe-area-inset-bottom));border-top:1px solid #ffffff12}#play,.ok{background:var(--green);color:#09281e;font-weight:650}#play{height:56px;padding:0 30px;border-radius:30px;font-size:18px}#play svg{fill:currentColor}#mode{color:var(--green)}#rec:before{content:'';background:#ff676b;border-radius:100%;width:14px;height:14px}#rec.live:before{border-radius:3px}#status{position:absolute;top:16px;left:5%;width:90%;text-align:center;color:#b1b6bd;font-size:14px;pointer-events:none;text-shadow:0 1px 3px black}dialog{width:min(92%,560px);border:1px solid #41454a;border-radius:22px;background:#191c20;color:white;padding:24px}dialog::backdrop{background:#000a}h3{margin:0 0 20px}textarea{width:100%;height:44dvh;resize:none;font:18px/1.7 system-ui;padding:14px;background:#101214;color:white;border:1px solid #474c50;border-radius:12px}.row{justify-content:flex-end;margin-top:18px;flex-wrap:wrap}input{accent-color:var(--green);flex:1;min-width:80px}label{margin-right:auto}a{display:flex;align-items:center;text-decoration:none}#preview{max-height:52dvh;object-fit:contain}#progress{height:3px;background:#303438;cursor:pointer;position:relative}#progress:before{content:'';position:absolute;inset:-9px 0}#bar{background:var(--green);height:100%;width:0}#measure{position:absolute;visibility:hidden;white-space:pre}small{font-size:14px;color:#bfc3cb}button:disabled{opacity:.5}body.focus header{display:none}
 @media(max-width:740px){header{padding:10px 14px}strong{font-size:17px}button{font-size:14px;padding:0 10px;gap:6px;height:42px}footer{gap:6px;padding:14px 6px max(16px,env(safe-area-inset-bottom));flex-wrap:wrap}#play{padding:0 18px;height:50px;font-size:16px}footer span{display:none}#mode{font-size:13px}#band:before,#band:after{border-width:6px;border-left-width:8px}#lines{width:88%}#status{font-size:12px}#rec{font-size:13px}}@media(max-height:480px){header,footer{padding:4px 12px}#play,button{height:38px}#status{top:1px}body{--size:26px}}
 @media(max-width:410px){footer button{padding:0 7px}#play{padding:0 11px}#mode svg{display:none}#rec.live{font-size:12px}}
+
+#ratio{font:inherit;color:var(--green);background:#202825;border:1px solid #78efc447;border-radius:12px;height:42px;padding:0 8px}
+#output,#leave,#cancelCam,#confirmCam,#hint{display:none}
+#cam,#output{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1);opacity:.56;z-index:-1}
+body.cropped #cam{opacity:0;pointer-events:none}body.cropped #output{display:block}
+body.focus header,body.focus #progress,body.focus #home,body.focus #styleBtn,body.focus #mode,body.framing footer>button,body.framing #paper,body.framing #band,body.framing #status,body.framing #leave{display:none}
+body.focus:not(.framing) #leave,body.framing footer #cancelCam,body.framing footer #confirmCam{display:flex}
+body.focus footer{position:fixed;bottom:0;left:0;right:0;border:0;z-index:2;padding:8px 8px max(8px,env(safe-area-inset-bottom));gap:10px;background:linear-gradient(transparent,#080a0dd9)}
+body.focus footer button{height:42px;padding:0 10px;font-size:15px}
+body.focus #paper{mask-image:linear-gradient(transparent,#000 16%,#000 61%,transparent 86%)}
+body.framing #cam,body.framing #output{opacity:1}
+body.framing.cropped #cam{opacity:0}
+body.framing #hint{display:block;position:absolute;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#000b;padding:7px 14px;border-radius:18px;font-size:14px;white-space:nowrap}
+body.framing footer{position:static;background:#111;border:none}
+body.framing main{background:#060708}
+body.focus #lines{width:min(85%,24em)}
+header,footer{padding-inline:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
+#status{top:max(6px,env(safe-area-inset-top))}
+@media(max-width:520px){header{gap:6px}header strong{font-size:15px;gap:4px;white-space:nowrap}header strong svg{width:24px}#edit svg{display:none}#ratio{font-size:14px;padding:0 3px}header button{padding:0 8px}}
+@media(max-width:360px){header strong svg{display:none}header{padding-inline:6px}#edit{font-size:12px}}
+@media(orientation:landscape) and (max-height:540px){header,footer{padding-block:3px}#ratio,header button{height:36px;font-size:14px}#lines{max-width:calc(100vw - 2 * max(36px,env(safe-area-inset-left),env(safe-area-inset-right)))}#status{font-size:12px}body.focus footer{padding-bottom:max(4px,env(safe-area-inset-bottom))}body.focus footer button{height:36px}body.focus #lines{line-height:1.6}body.focus #band{height:1.55em}}
 </style>
-<header><strong><svg viewBox="0 0 32 32"><path d="M3 14v5m6-11v16m7-21v26m7-20v14m6-10v6"/></svg>随声提词</strong><button id="edit" title="编辑文稿"></button><button id="full" aria-label="全屏"></button></header>
-<main><video id="cam" playsinline muted autoplay></video><div id="band"></div><div id="paper"><div id="lines"></div></div><div id="status"></div></main>
+<header><strong><svg viewBox="0 0 32 32"><path d="M3 14v5m6-11v16m7-21v26m7-20v14m6-10v6"/></svg>随声提词</strong><select id="ratio" aria-label="录像画幅"><option value="16:9">横版 16:9</option><option value="9:16">竖版 9:16</option><option value="1:1">方形 1:1</option><option value="native">相机原比例</option></select><button id="edit" title="编辑文稿"></button><button id="full" aria-label="全屏"></button></header>
+<main><video id="cam" playsinline muted autoplay></video><canvas id="output"></canvas><div id="hint"></div><div id="band"></div><div id="paper"><div id="lines"></div></div><div id="status"></div></main>
 <div id="progress"><div id="bar"></div></div>
-<footer><button id="mode"></button><button id="home" aria-label="回到开头"></button><button id="play"></button><button id="styleBtn">Aa<span>显示</span></button><button id="rec">录制</button></footer>
+<footer><button id="cancelCam">取消</button><button class="ok" id="confirmCam">开始录像</button><button id="leave">退出全屏</button><button id="mode"></button><button id="home" aria-label="回到开头"></button><button id="play"></button><button id="styleBtn">Aa<span>显示</span></button><button id="rec">录制</button></footer>
 <dialog id="editor"><h3>编辑文稿</h3><textarea id="draft" placeholder="在这里粘贴或输入文稿"></textarea><div class="row"><label><small id="count"></small></label><button onclick="editor.close()">取消</button><button class="ok" id="save">使用文稿</button></div></dialog>
 <dialog id="settings"><h3>提词设置</h3><div class="row"><label for="lang">跟读语言</label><select id="lang" style="font:inherit;padding:9px;border-radius:9px"><option value="">自动识别</option><option value="en-US">英语（美国）</option><option value="en-GB">英语（英国）</option><option value="zh-CN">普通话</option></select></div><div class="row">字号<input id="size" type="range" min="18" max="76"><output id="px"></output></div><div class="row">定速<input id="speed" type="range" min="60" max="480" step="10" value="220"><output id="rate">220 字/分</output></div><div class="row"><label><input type="checkbox" id="mirror"> 镜像文字</label><button class="ok" onclick="settings.close()">完成</button></div></dialog>
 <dialog id="result"><h3>录制完成</h3><video id="preview" controls playsinline></video><div class="row"><button onclick="result.close()">关闭</button><a class="ok" id="download">保存视频</a></div></dialog>
@@ -151,21 +172,72 @@ $('styleBtn').onclick=()=>{let n=Math.round(parseFloat(getComputedStyle(lines).f
 $('size').oninput=e=>{document.body.style.setProperty('--size',e.target.value+'px');$('px').value=e.target.value+' px';draw()}
 $('speed').oninput=e=>{configure();if(running&&!voice)statusEl.textContent=$('rate').value}
 $('mirror').onchange=e=>lines.style.transform=e.target.checked?'scaleX(-1)':''
-$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{statusEl.textContent='当前浏览器不支持全屏'}}
-$('rec').onclick=async()=>{
- let b=$('rec')
- if(recorder?.state==='recording'){b.disabled=true;recorder.stop();stop();return}
- stop();b.disabled=true
- try{if(!window.MediaRecorder)throw Error()
- stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});$('cam').srcObject=stream
- let chunks=[],r=recorder=new MediaRecorder(stream)
+const ratio=$('ratio'),cam=$('cam'),canvas=$('output'),rec=$('rec'),bodyEl=document.body
+try{let pref=localStorage.suishengRatio;if(['16:9','9:16','1:1','native'].includes(pref))ratio.value=pref}catch{}
+ratio.onchange=()=>{try{localStorage.suishengRatio=ratio.value}catch{}}
+function focusMode(on){
+ bodyEl.classList.toggle('focus',on)
+ if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})
+ draw()
+}
+$('full').onclick=async()=>{focusMode(true);try{await document.documentElement.requestFullscreen()}catch{}}
+$('leave').onclick=()=>focusMode(false)
+document.onfullscreenchange=()=>{if(!document.fullscreenElement&&!framing)focusMode(false)}
+function frame(w,h,ratio){
+ let [x,y]=ratio.split(':').map(Number),scale=Math.min(w/x,h/y)
+ let sw=x*scale,sh=y*scale,k=Math.max(2,2*Math.floor(Math.min(scale,1280/Math.max(x,y))/2))
+ return {left:Math.max(0,(w-sw)/2),top:Math.max(0,(h-sh)/2),sw,sh,width:x*k,height:y*k}
+}
+let framing=false,wasFocus=false,raf=0,outputStream=null,chosen,activeCamera=false
+function cleanup(){
+ cancelAnimationFrame(raf);clearInterval(timer)
+ for(let src of [outputStream,stream])src?.getTracks().forEach(t=>t.stop())
+ stream=outputStream=recorder=null;cam.srcObject=null;activeCamera=framing=false
+ bodyEl.classList.remove('cropped','framing');ratio.disabled=rec.disabled=false;rec.className='';rec.textContent='录制'
+ focusMode(wasFocus&&bodyEl.classList.contains('focus'))
+}
+function renderFrame(){
+ if(!activeCamera)return
+ if(cam.videoWidth&&cam.videoHeight&&cam.readyState>=2){
+ if(chosen!=='native'){
+ const f=frame(cam.videoWidth,cam.videoHeight,chosen)
+ if(framing&&(canvas.width!==f.width||canvas.height!==f.height)){canvas.width=f.width;canvas.height=f.height}
+ canvas.getContext('2d',{alpha:false}).drawImage(cam,f.left,f.top,f.sw,f.sh,0,0,canvas.width,canvas.height)
+ }
+ if(framing){$('confirmCam').disabled=false;$('hint').textContent=chosen==='native'?'相机原比例':chosen+(chosen==='16:9'&&cam.videoHeight>cam.videoWidth?' · 建议横拿手机，关闭竖排锁定':' · 确认取景后开始')}
+ }
+ raf=requestAnimationFrame(renderFrame)
+}
+$('cancelCam').onclick=()=>{cleanup();statusEl.textContent=''}
+rec.onclick=async()=>{
+ if(recorder?.state==='recording'){rec.disabled=true;recorder.stop();stop();return}
+ if(activeCamera)return
+ stop('正在打开相机…');wasFocus=bodyEl.classList.contains('focus');chosen=ratio.value;rec.disabled=ratio.disabled=true
+ try{
+ if(!window.MediaRecorder)throw Error()
+ if(chosen!=='native'&&!canvas.captureStream){rec.disabled=ratio.disabled=false;stop('浏览器不支持裁剪，请选择相机原比例');return}
+ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:true})
+ cam.srcObject=stream;cam.muted=true;await cam.play()
+ activeCamera=framing=true;bodyEl.classList.add('framing');bodyEl.classList.toggle('cropped',chosen!=='native')
+ $('confirmCam').disabled=true;$('hint').textContent='正在准备画面';focusMode(true);renderFrame()
+ }catch{cleanup();stop('相机无法打开，请检查相机和麦克风权限')}
+}
+$('confirmCam').onclick=()=>{
+ if(!framing)return
+ try{
+ outputStream=stream
+ if(chosen!=='native'){outputStream=canvas.captureStream(30);for(const track of stream.getAudioTracks())outputStream.addTrack(track)}
+ let chunks=[],r=recorder=new MediaRecorder(outputStream)
  r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
- r.onstop=()=>{stop();clearInterval(timer);stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').srcObject=null;b.disabled=false;b.className='';b.textContent='录制'
+ r.onstop=()=>{stop();cleanup()
  if(!chunks.length){statusEl.textContent='录制未生成视频';return}
- let url=URL.createObjectURL(new Blob(chunks,{type:r.mimeType}));$('preview').src=$('download').href=url;$('download').download='随声提词-'+Date.now()+(r.mimeType.includes('mp4')?'.mp4':'.webm')
+ let type=r.mimeType||chunks[0].type,url=URL.createObjectURL(new Blob(chunks,{type}));$('preview').src=$('download').href=url;$('download').download='随声提词-'+Date.now()+(type.includes('mp4')?'.mp4':'.webm')
  $('result').onclose=()=>{$('preview').pause();URL.revokeObjectURL(url)};$('result').showModal()}
- r.start();b.className='live';let t=Date.now();function clock(){let s=Math.floor((Date.now()-t)/1000);b.textContent='停止 '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}clock();timer=setInterval(clock,500);start()
- }catch{stream?.getTracks().forEach(t=>t.stop());stream=null;statusEl.textContent='录制不可用，请检查浏览器及相机、麦克风权限'}finally{b.disabled=false}}
-document.onkeydown=e=>{if(document.querySelector('dialog[open]')||e.target.tagName==='BUTTON')return;if(e.code==='Space'){e.preventDefault();$('play').click()}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();seek(idx()+(e.key==='ArrowDown'?1:-1))}}
+ r.start();framing=false;bodyEl.classList.remove('framing');rec.disabled=false;rec.className='live';let t=Date.now()
+ function clock(){let s=Math.floor((Date.now()-t)/1000);rec.textContent='停止 '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+ clock();timer=setInterval(clock,500);draw();start()
+ }catch{cleanup();stop('无法录制所选画幅，请尝试相机原比例')}
+}
+document.onkeydown=e=>{if(framing){if(e.key==='Escape')cleanup();return}if(e.key==='Escape'&&bodyEl.classList.contains('focus'))focusMode(false);if(e.target.tagName==='SELECT')return;if(document.querySelector('dialog[open]')||e.target.tagName==='BUTTON')return;if(e.code==='Space'){e.preventDefault();$('play').click()}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();seek(idx()+(e.key==='ArrowDown'?1:-1))}}
 new ResizeObserver(draw).observe(paper);draw();buttons();requestAnimationFrame(tick)
 </script></html>
