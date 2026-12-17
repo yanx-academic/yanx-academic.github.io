@@ -313,7 +313,7 @@ function invalidate(){if(finishedURL)URL.revokeObjectURL(finishedURL);finishedUR
 function refresh(){
  invalidate();showText()
  let ok=validCues(cues,clipLen)
- $('burn').disabled=!ok;info.textContent=ok?'时间单位为秒。点「试听」核对字幕，修改会同步显示在画面上。':'请填写字幕，确保时间不重叠，且在 0 至 '+clipLen+' 秒内。'
+ $('burn').disabled=!ok;info.textContent=ok?'时间单位为秒。点「试听」核对字幕。在句中暂停并添加字幕可拆分时间段。':'请填写字幕，确保时间不重叠，且在 0 至 '+clipLen+' 秒内。'
 }
 function editRows(){
  list.replaceChildren()
@@ -340,8 +340,9 @@ function busy(task){
  job=task;$('cancelJob').hidden=!task;$('closeCap').disabled=!!task;$('capActions').hidden=!!task;$('editCues').hidden=!!task||!cues.length&&!panel.hasDraft
 }
 $('cancelJob').onclick=()=>job?.cancel()
-panel.oncancel=e=>{if(job)e.preventDefault()}
-$('closeCap').onclick=()=>panel.close()
+function canClose(){return !job&&(!panel.hasDraft||confirm('关闭后将清除本次录像和字幕，请先保存视频。确认关闭？'))}
+panel.oncancel=e=>{if(!canClose())e.preventDefault()}
+$('closeCap').onclick=()=>{if(canClose())panel.close()}
 function showClip(blob){
  videoBlob=blob;clipLen=Math.max(.1,roundTime((Date.now()-recordStart)/1000));cues=[];$('recognize').textContent='一键识别字幕';panel.hasDraft=false;busy(null);invalidate()
  let url=URL.createObjectURL(blob);pv.src=$('download').href=url;$('download').download='随声提词-'+Date.now()+(blob.type.includes('mp4')?'.mp4':'.webm')
@@ -377,7 +378,7 @@ $('recognize').onclick=async()=>{
  busy(task);info.textContent='正在读取录音…'
  try{
  if(!cues.length&&liveLines.length&&liveLines.at(-1).end>clipLen-2.5&&liveLines[0].start<3&&liveLines.every((l,i)=>!i||l.start-liveLines[i-1].end<4)){
- let rows=liveCues();if(rows.length&&validCues(rows,clipLen)){use(rows,'已生成跟读字幕，时间为估算值。点「试听」校对，或重新识别整段录音。');return}}
+ let rows=liveCues();if(rows.length&&validCues(rows,clipLen)){use(rows,'已生成跟读字幕，起止时间为估算秒数。点「试听」校对，或重新识别整段录音。');return}}
  ac=new AudioContext({sampleRate:16000})
  let decoded=await ac.decodeAudioData(await videoBlob.arrayBuffer());if(job!==task)return
  let samples=decoded.getChannelData(0).slice()
