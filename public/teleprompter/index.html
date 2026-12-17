@@ -25,6 +25,23 @@ header,footer{padding-inline:max(12px,env(safe-area-inset-left),env(safe-area-in
 @media(max-width:360px){header strong svg{display:none}header{padding-inline:6px}#edit{font-size:12px}}
 @media(orientation:landscape) and (max-height:540px){header,footer{padding-block:3px}#ratio,header button{height:36px;font-size:14px}#lines{max-width:calc(100vw - 2 * max(36px,env(safe-area-inset-left),env(safe-area-inset-right)))}#status{font-size:12px}body.focus footer{padding-bottom:max(4px,env(safe-area-inset-bottom))}body.focus footer button{height:36px}body.focus #lines{line-height:1.6}body.focus #band{height:1.55em}}
 header{padding-top:max(6px,env(safe-area-inset-top))}body.focus #status{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+#result{width:min(94vw,700px);max-height:95dvh;overflow:auto;padding:16px}
+#result [hidden]{display:none!important}
+.capline{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#result :is(button,a){font-size:14px;height:40px;padding:0 12px}
+#player{position:relative;background:black;margin:12px 0;border-radius:10px;overflow:hidden}
+#preview{width:100%;height:auto;max-height:37dvh;object-fit:contain}
+#overlay{position:absolute;inset:0;object-fit:contain;width:100%;height:100%;pointer-events:none}
+#capInfo{font-size:14px;color:#c9d4cf;line-height:1.5;margin:10px 0}
+#cueList{margin:10px 0;max-height:31dvh;overflow:auto;overscroll-behavior:contain}
+.cue{border:1px solid #393e42;background:#121518;border-radius:12px;margin:8px 0;padding:8px}
+.cue:focus-within{border-color:var(--green)}
+.cue input{width:62px;min-width:0;padding:6px 2px;text-align:center;background:#25292c;border:0;border-radius:6px;font-size:16px;color:white}
+.cue textarea{height:60px;font:16px/1.35 system-ui;padding:7px;margin-top:6px;display:block}
+#result .cue button{padding:0 7px;height:32px}
+.cue .capline{gap:5px;flex-wrap:nowrap;font-size:13px}
+#finished{width:100%}
+@media(max-height:500px){#result{max-height:98dvh;width:97vw}#player{float:left;width:46%;margin-right:14px}#preview{max-height:70dvh}#cueList{max-height:42dvh}#result .capline{justify-content:flex-start}#result>div:first-child{justify-content:space-between}#editCues{overflow:hidden}}
 </style>
 <header><strong><svg viewBox="0 0 32 32"><path d="M3 14v5m6-11v16m7-21v26m7-20v14m6-10v6"/></svg>随声提词</strong><select id="ratio" aria-label="录像画幅"><option value="16:9">横版 16:9</option><option value="9:16">竖版 9:16</option><option value="1:1">方形 1:1</option><option value="native">相机原比例</option></select><button id="edit" title="编辑文稿"></button><button id="full" aria-label="全屏"></button></header>
 <main><video id="cam" playsinline muted autoplay></video><canvas id="output"></canvas><div id="hint"></div><div id="band"></div><div id="paper"><div id="lines"></div></div><div id="status"></div></main>
@@ -32,7 +49,14 @@ header{padding-top:max(6px,env(safe-area-inset-top))}body.focus #status{padding-
 <footer><button id="cancelCam">取消</button><button class="ok" id="confirmCam">开始录像</button><button id="leave">退出全屏</button><button id="mode"></button><button id="home" aria-label="回到开头"></button><button id="play"></button><button id="styleBtn">Aa<span>显示</span></button><button id="rec">录制</button></footer>
 <dialog id="editor"><h3>编辑文稿</h3><textarea id="draft" placeholder="在这里粘贴或输入文稿"></textarea><div class="row"><label><small id="count"></small></label><button onclick="editor.close()">取消</button><button class="ok" id="save">使用文稿</button></div></dialog>
 <dialog id="settings"><h3>提词设置</h3><div class="row"><label for="lang">跟读语言</label><select id="lang" style="font:inherit;padding:9px;border-radius:9px"><option value="">自动识别</option><option value="en-US">英语（美国）</option><option value="en-GB">英语（英国）</option><option value="zh-CN">普通话</option></select></div><div class="row">字号<input id="size" type="range" min="18" max="76"><output id="px"></output></div><div class="row">定速<input id="speed" type="range" min="60" max="480" step="10" value="220"><output id="rate">220 字/分</output></div><div class="row"><label><input type="checkbox" id="mirror"> 镜像文字</label><button class="ok" onclick="settings.close()">完成</button></div></dialog>
-<dialog id="result"><h3>录制完成</h3><video id="preview" controls playsinline></video><div class="row"><button onclick="result.close()">关闭</button><a class="ok" id="download">保存视频</a></div></dialog>
+<dialog id="result" aria-label="录像与字幕">
+<div class="capline"><strong>录像与字幕</strong><button id="closeCap">关闭</button></div>
+<div id="player"><video id="preview" controls playsinline></video><canvas id="overlay"></canvas></div>
+<div class="capline" id="capActions"><a id="download">保存原片</a><button class="ok" id="recognize">一键识别字幕</button></div>
+<p id="capInfo" role="status"></p>
+<div id="editCues" hidden><div class="capline"><button id="insertCue">＋ 添加字幕</button><button id="burn" class="ok">导出带字幕视频</button></div><div id="cueList"></div></div>
+<div class="capline"><button id="cancelJob" hidden>取消处理</button><a id="finished" class="ok" hidden>保存带字幕视频</a></div>
+</dialog>
 <script>
 const $=id=>document.getElementById(id),icon=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'
 $('edit').innerHTML=icon('M13 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 4l4 4M9 15l4-1 9-9-4-4-9 9z')+'编辑文稿'
@@ -159,7 +183,7 @@ function start(){
  try{let r=recognizer=new SR();let anchors=new Map();r.lang=locale;r.interimResults=true;r.continuous=true
  function fallback(){if(session!==id||recognizer!==r)return;recognizer=null;r.abort();rhythm(id)}
  r.onresult=e=>{if(id!==session||recognizer!==r)return;retries=0
- for(let j=e.resultIndex;j<e.results.length;j++){if(!anchors.has(j))anchors.set(j,pos);let heard=e.results[j][0].transcript;let n=english?follow(vocab,pos,heard,anchors.get(j)):match(raw,pos,heard);if(n>pos){statusEl.textContent='正在跟随';advance(n)}else if(e.results[j].isFinal)statusEl.textContent='请接着读高亮行，或滑动调整位置'}}
+ for(let j=e.resultIndex;j<e.results.length;j++){if(!anchors.has(j))anchors.set(j,pos);let heard=e.results[j][0].transcript;captureWords(r,j,heard);let n=english?follow(vocab,pos,heard,anchors.get(j)):match(raw,pos,heard);if(n>pos){statusEl.textContent='正在跟随';advance(n)}else if(e.results[j].isFinal)statusEl.textContent='请接着读高亮行，或滑动调整位置'}}
  r.onerror=e=>{if(stream||e.error!=='no-speech')fallback()}
  r.onend=()=>{if(session===id&&recognizer===r){if(++retries>2)fallback();else setTimeout(open,240)}};r.start()
  }catch{recognizer=null;rhythm(id)}}open()
@@ -232,13 +256,198 @@ $('confirmCam').onclick=()=>{
  r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
  r.onstop=()=>{stop();cleanup()
  if(!chunks.length){statusEl.textContent='录制未生成视频';return}
- let type=r.mimeType||chunks[0].type,url=URL.createObjectURL(new Blob(chunks,{type}));$('preview').src=$('download').href=url;$('download').download='随声提词-'+Date.now()+(type.includes('mp4')?'.mp4':'.webm')
- $('result').onclose=()=>{$('preview').pause();URL.revokeObjectURL(url)};$('result').showModal()}
+ showClip(new Blob(chunks,{type:r.mimeType||chunks[0].type}))}
+ liveLines=[];recordStart=Date.now();clipLocale=locale
  r.start();framing=false;bodyEl.classList.remove('framing');rec.disabled=false;rec.className='live';let t=Date.now()
  function clock(){let s=Math.floor((Date.now()-t)/1000);rec.textContent='停止 '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
  clock();timer=setInterval(clock,500);draw();start()
  }catch{cleanup();stop('无法录制所选画幅，请尝试相机原比例')}
 }
+const pv=$('preview'),panel=$('result'),info=$('capInfo'),list=$('cueList')
+let videoBlob,clipLen=0,recordStart=0,cues=[],liveLines=[],job=null,finishedURL='',clipLocale
+function roundTime(t){return Math.round(t*100)/100}
+function subtitleAt(rows,t){return rows.find(c=>c.start<=t&&t<c.end)?.text||''}
+function validCues(rows,d){return rows.length>0&&rows.every((c,i)=>Number.isFinite(c.start)&&c.start>=0&&c.start<c.end&&c.end<=d+.02&&(!i||c.start>=rows[i-1].end)&&c.text.trim())}
+function splitCue(text,start,end){
+ let pieces=[],s=''
+ for(let w of text.trim().match(/[a-zA-Z0-9’'-]+\s*|./gu)||[]){
+ if(s.trim()&&(s.length+w.length>36||(/[\u3400-\u9fff]/.test(s)&&s.length>=15)||s.length>6&&/[。！？.!?]$/.test(s.trim()))){pieces.push(s.trim());s=''}
+ s+=w
+ }
+ if(s.trim())pieces.push(s.trim())
+ let total=pieces.join('').length,k=0
+ return pieces.map(text=>{let a=k;k+=text.length;return {text,start:roundTime(start+(end-start)*a/total),end:roundTime(start+(end-start)*k/total)}}).filter(c=>c.start<c.end)
+}
+function captureWords(r,j,heard){
+ if(recorder?.state!=='recording'||!heard.trim())return
+ let t=(Date.now()-recordStart)/1000,last=liveLines.at(-1)
+ if(last&&last.r===r&&last.j===j){last.end=t;last.text=heard;return}
+ liveLines.push({r,j,start:Math.max(last?.end||0,t-Math.max(.85,heard.trim().split(/\s+/).length*.34,(heard.match(/[\u3400-\u9fff]/g)||[]).length*.23),0),end:t,text:heard})
+}
+function liveCues(){return liveLines.flatMap((l,i)=>splitCue(l.text,l.start,Math.min(clipLen,liveLines[i+1]?.start??Infinity,l.end+.45)))}
+function paintCaption(g,w,h,t){
+ let str=subtitleAt(cues,t);if(!str)return
+ g.save();let size=Math.max(12,Math.round(Math.min(w*.051,h*.062))),rows=[]
+ do{
+ g.font='bold '+size+'px system-ui, sans-serif';rows=[];let line=''
+ for(let word of str.match(/[a-zA-Z0-9’'-]+\s*|./gu)||[]){
+ if(line&&g.measureText(line+word).width>w*.90){rows.push(line.trim());line=''}
+ line+=word
+ }
+ if(line.trim())rows.push(line.trim())
+ if(rows.length<=3&&rows.every(l=>g.measureText(l).width<=w*.94)||size<=10)break
+ size-=2
+ }while(true)
+ g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=size*.14
+ rows.forEach((l,i)=>{let y=h*.84-(rows.length-1-i)*size*1.24;g.strokeStyle='rgba(0,0,0,.92)';g.strokeText(l,w/2,y,w*.94);g.fillStyle='white';g.fillText(l,w/2,y,w*.94)})
+ g.restore()
+}
+function showText(){
+ let c=$('overlay');if(!pv.videoWidth)return
+ c.width=pv.videoWidth;c.height=pv.videoHeight
+ paintCaption(c.getContext('2d'),c.width,c.height,pv.currentTime)
+}
+pv.ontimeupdate=pv.onseeked=showText
+pv.onloadedmetadata=()=>{if(Number.isFinite(pv.duration)&&pv.duration>0)clipLen=roundTime(pv.duration);showText()}
+function invalidate(){if(finishedURL)URL.revokeObjectURL(finishedURL);finishedURL='';$('finished').hidden=true}
+function refresh(){
+ invalidate();showText()
+ let ok=validCues(cues,clipLen)
+ $('burn').disabled=!ok;info.textContent=ok?'时间单位为秒。点「试听」核对字幕，修改会同步显示在画面上。':'请填写字幕，确保时间不重叠，且在 0 至 '+clipLen+' 秒内。'
+}
+function editRows(){
+ list.replaceChildren()
+ cues.forEach((c,i)=>{
+ let box=document.createElement('div');box.className='cue'
+ box.innerHTML='<div class="capline"><button>试听</button><input type="number" aria-label="起始秒" min="0" step="0.01">至<input type="number" aria-label="结束秒" min="0" step="0.01">秒<button>删除</button></div><textarea aria-label="字幕文字" maxlength="140"></textarea>'
+ let [a,b]=box.querySelectorAll('input'),[listen,del]=box.querySelectorAll('button'),field=box.querySelector('textarea')
+ a.value=c.start;b.value=c.end;field.value=c.text
+ listen.onclick=()=>{pv.currentTime=c.start;pv.play().catch(()=>{})}
+ del.onclick=()=>{cues.splice(i,1);editRows()}
+ field.oninput=a.oninput=b.oninput=()=>{c.start=a.valueAsNumber;c.end=b.valueAsNumber;c.text=field.value.replace(/\n/g,' ');refresh()}
+ field.onfocus=()=>{pv.pause();if(Number.isFinite(c.start))pv.currentTime=c.start}
+ list.append(box)
+ })
+ refresh()
+}
+$('insertCue').onclick=()=>{
+ let start=roundTime(pv.currentTime),hit=cues.find(c=>c.start<=start&&start<c.end)
+ if(hit){if(start-hit.start<.1||hit.end-start<.1){info.textContent='请把播放位置移到字幕中间再拆分，或移到空白时段添加。';return}let end=hit.end;hit.end=start;cues.push({start,end,text:''})}
+ else {let end=Math.min(clipLen,start+2,cues.find(c=>c.start>start)?.start??Infinity);if(end<=start)return;cues.push({start,end:roundTime(end),text:''})}
+ cues.sort((a,b)=>a.start-b.start);editRows();list.children[cues.findIndex(c=>c.start===start)].querySelector('textarea').focus()
+}
+function busy(task){
+ job=task;$('cancelJob').hidden=!task;$('closeCap').disabled=!!task;$('capActions').hidden=!!task;$('editCues').hidden=!!task||!cues.length&&!panel.hasDraft
+}
+$('cancelJob').onclick=()=>job?.cancel()
+panel.oncancel=e=>{if(job)e.preventDefault()}
+$('closeCap').onclick=()=>panel.close()
+function showClip(blob){
+ videoBlob=blob;clipLen=Math.max(.1,roundTime((Date.now()-recordStart)/1000));cues=[];$('recognize').textContent='一键识别字幕';panel.hasDraft=false;busy(null);invalidate()
+ let url=URL.createObjectURL(blob);pv.src=$('download').href=url;$('download').download='随声提词-'+Date.now()+(blob.type.includes('mp4')?'.mp4':'.webm')
+ info.textContent='识别中英文语音，校对后导出带字幕视频。首次离线识别需下载约 45 MB 模型。'
+ panel.onclose=()=>{pv.pause();pv.removeAttribute('src');pv.load();URL.revokeObjectURL(url);invalidate();videoBlob=null;liveLines=[];list.replaceChildren()}
+ panel.showModal()
+}
+async function transcribeWorker(e){
+ try{
+ const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/dist/transformers.min.js')
+ env.allowLocalModels=false;env.backends.onnx.wasm.numThreads=1
+ let name='onnx-community/whisper-tiny'
+ try{let check=await fetch('https://huggingface.co/'+name+'/resolve/main/config.json',{signal:AbortSignal.timeout(4500)});if(!check.ok)throw Error()}catch{env.remoteHost='https://hf-mirror.com/'}
+ let model=await pipeline('automatic-speech-recognition',name,{device:'wasm',dtype:'q8',progress_callback:p=>{if(p.status==='progress'&&p.total>5000000)postMessage({note:'下载识别模型 · '+(p.file.includes('decoder')?'解码器':'编码器')+' '+Math.round(p.progress)+'%'})}})
+ postMessage({note:'正在本机识别语音，请保持页面打开…'})
+ let res=await model(e.data.samples,{language:e.data.lang,task:'transcribe',return_timestamps:true,chunk_length_s:28,stride_length_s:4})
+ postMessage({chunks:res.chunks||[]})
+ }catch(err){postMessage({failure:String(err)})}
+}
+$('recognize').onclick=async()=>{
+ if(job||!videoBlob)return
+ if(cues.length&&!confirm('重新识别会替换当前字幕，继续吗？'))return
+ pv.pause();let worker,url,ac,timeout
+ let task={cancel(){finish();info.textContent='已取消，原片仍可保存。'}}
+ function finish(){clearTimeout(timeout);worker?.terminate();if(url)URL.revokeObjectURL(url);if(ac&&ac.state!=='closed')ac.close().catch(()=>{});if(job===task)busy(null)}
+ function use(rows,note){
+ if(job!==task)return
+ if(rows.length){cues=rows;panel.hasDraft=true;editRows();$('recognize').textContent='重新识别'}
+ else if(!cues.length)panel.hasDraft=true
+ finish();info.textContent=note
+ }
+ function fallback(){if(job!==task)return;if(cues.length){finish();info.textContent="重新识别失败，已保留编辑过的字幕。";return}let rows=liveCues();use(rows,rows.length?'已使用录制时的跟读识别结果，时间为估算值，请试听校对。':'未能识别音频。请检查网络后重试，或在播放位置手动添加字幕。')}
+ busy(task);info.textContent='正在读取录音…'
+ try{
+ if(!cues.length&&liveLines.length&&liveLines.at(-1).end>clipLen-2.5&&liveLines[0].start<3&&liveLines.every((l,i)=>!i||l.start-liveLines[i-1].end<4)){
+ let rows=liveCues();if(rows.length&&validCues(rows,clipLen)){use(rows,'已生成跟读字幕，时间为估算值。点「试听」校对，或重新识别整段录音。');return}}
+ ac=new AudioContext({sampleRate:16000})
+ let decoded=await ac.decodeAudioData(await videoBlob.arrayBuffer());if(job!==task)return
+ let samples=decoded.getChannelData(0).slice()
+ if(decoded.sampleRate!==16000){let off=new OfflineAudioContext(1,Math.ceil(decoded.duration*16000),16000),src=off.createBufferSource();src.buffer=decoded;src.connect(off.destination);src.start();samples=(await off.startRendering()).getChannelData(0).slice()}
+ if(job!==task)return
+ info.textContent='正在加载本地语音模型，首次使用需要下载…'
+ url=URL.createObjectURL(new Blob(['self.onmessage = '+transcribeWorker.toString()],{type:'text/javascript'}));worker=new Worker(url,{type:'module'})
+ worker.onerror=fallback;timeout=setTimeout(()=>{if(job===task)fallback()},600000)
+ worker.onmessage=e=>{
+ if(job!==task)return
+ let m=e.data;if(m.note){info.textContent=m.note;return}if(m.failure){fallback();return}
+ let rows=[],last=0
+ for(let chunk of m.chunks){
+ let [a,b]=chunk.timestamp||[];a=Math.max(last,a??last);b=Math.min(clipLen,b??clipLen)
+ if(b>a&&chunk.text.trim()){rows.push(...splitCue(chunk.text,a,b));last=b}
+ }
+ if(!rows.length)return fallback()
+ use(rows,'已识别 '+rows.length+' 条字幕，时间单位为秒。点「试听」校对后导出。')
+ }
+ worker.postMessage({samples,lang:clipLocale.startsWith('en')?'english':'chinese'},[samples.buffer])
+ }catch{if(job===task)fallback()}
+}
+$('burn').onclick=async()=>{
+ if(job||!validCues(cues,clipLen))return
+ if(!pv.videoWidth){info.textContent='请先播放原片，画面加载后再导出。';return}
+ invalidate();pv.pause()
+ let exportTimer;let source=document.createElement('video'),surface=document.createElement('canvas'),context,tracks,mux,frameId,ended=false,chunks=[],started=false
+ const task={cancel:()=>finish('已取消导出，字幕仍可编辑。')}
+ function interrupted(){if(document.hidden)finish("页面进入后台，已停止合成。请保持前台并重新导出。")}
+ document.addEventListener("visibilitychange",interrupted)
+ function finish(msg){
+ document.removeEventListener("visibilitychange",interrupted)
+ if(ended)return;ended=true;clearTimeout(exportTimer);cancelAnimationFrame(frameId);source.pause()
+ if(mux?.state==='recording')mux.stop()
+ tracks?.getTracks().forEach(t=>t.stop());context?.close().catch(()=>{});source.removeAttribute('src');source.load();source.remove()
+ busy(null);info.textContent=msg
+ }
+ const fail=()=>finish('导出失败，请保持页面在前台并使用支持录像的浏览器重试。')
+ busy(task);exportTimer=setTimeout(fail,(clipLen*1.5+30)*1000);info.textContent='正在准备合成，请保持页面在前台…'
+ try{
+ context=new AudioContext();let resume=context.resume()
+ source.playsInline=true;source.preload='auto';source.src=pv.src;source.style.cssText='position:fixed;width:2px;height:2px;left:0;top:0;opacity:.01;pointer-events:none';panel.append(source)
+ let node=context.createMediaElementSource(source),audioOut=context.createMediaStreamDestination();node.connect(audioOut)
+ surface.width=pv.videoWidth;surface.height=pv.videoHeight
+ let g=surface.getContext('2d',{alpha:false})
+ tracks=surface.captureStream(30);tracks.addTrack(audioOut.stream.getAudioTracks()[0])
+ let mime=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))
+ mux=new MediaRecorder(tracks,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:6000000})
+ mux.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
+ mux.onerror=source.onerror=fail
+ mux.onstop=()=>{
+ if(ended)return
+ if(!chunks.length||!source.ended)return fail()
+ let type=mux.mimeType||chunks[0].type
+ finishedURL=URL.createObjectURL(new Blob(chunks,{type}));let link=$('finished')
+ link.href=finishedURL;link.download='随声提词-带字幕-'+Date.now()+(type.includes('mp4')?'.mp4':'.webm');link.hidden=false
+ finish('合成完成。点击下方按钮保存视频。');link.scrollIntoView({block:'nearest'})
+ }
+ function tick(){
+ if(ended)return
+ try{if(source.readyState>=2){g.drawImage(source,0,0);paintCaption(g,surface.width,surface.height,source.currentTime)
+ if(!started){mux.start(1000);started=true}
+ info.textContent='正在合成 '+Math.min(99,Math.floor(source.currentTime/clipLen*100))+'% · 约需一个视频时长，请勿锁屏或切换页面。'}
+ frameId=requestAnimationFrame(tick)}catch{fail()}
+ }
+ source.onended=()=>{cancelAnimationFrame(frameId);if(mux.state==='recording')mux.stop();else fail()}
+ await Promise.all([resume,source.play()]);if(!ended)tick()
+ }catch{fail()}
+}
+
 document.onkeydown=e=>{if(framing){if(e.key==='Escape')cleanup();return}if(e.key==='Escape'&&bodyEl.classList.contains('focus'))focusMode(false);if(e.target.tagName==='SELECT')return;if(document.querySelector('dialog[open]')||e.target.tagName==='BUTTON')return;if(e.code==='Space'){e.preventDefault();$('play').click()}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();seek(idx()+(e.key==='ArrowDown'?1:-1))}}
 new ResizeObserver(draw).observe(paper);draw();buttons();requestAnimationFrame(tick)
 </script></html>
